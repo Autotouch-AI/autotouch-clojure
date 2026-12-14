@@ -49,7 +49,7 @@
     (when (str/blank? trimmed)
       (throw (ex-info "autotouch: base-url must not be empty"
                       {:type :autotouch/invalid-config})))
-    (let [uri (try
+    (let [^URI uri (try
                 (URI/create trimmed)
                 (catch IllegalArgumentException _
                   (throw (ex-info (str "autotouch: invalid base-url " (pr-str raw-url))
