@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <packaging>jar</packaging>
+  <groupId>io.github.autotouch-ai</groupId>
+  <artifactId>autotouch</artifactId>
+  <version>0.1.0</version>
+  <name>autotouch</name>
+  <description>Official Clojure SDK for the Autotouch AI REST API</description>
+  <url>https://github.com/Autotouch-AI/autotouch-clojure</url>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <name>Autotouch AI</name>
+      <url>https://www.autotouch.ai</url>
+    </developer>
+  </developers>
+  <scm>
+    <url>https://github.com/Autotouch-AI/autotouch-clojure</url>
+    <connection>scm:git:https://github.com/Autotouch-AI/autotouch-clojure.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/Autotouch-AI/autotouch-clojure.git</developerConnection>
+    <tag>v0.1.0</tag>
+  </scm>
+  <dependencies>
+    <dependency>
+      <groupId>org.clojure</groupId>
+      <artifactId>clojure</artifactId>
+      <version>1.11.4</version>
+    </dependency>
+  </dependencies>
+  <build>
+    <sourceDirectory>src</sourceDirectory>
+  </build>
+  <repositories>
+    <repository>
+      <id>clojars</id>
+      <url>https://repo.clojars.org/</url>
+    </repository>
+  </repositories>
+</project>

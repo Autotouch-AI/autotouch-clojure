@@ -1,0 +1,8 @@
+/target/
+/.cpcache/
+/.nrepl-port
+/.calva/
+/.lsp/
+/.clj-kondo/
+*.jar
+.DS_Store
