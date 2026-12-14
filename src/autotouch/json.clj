@@ -320,7 +320,7 @@
    (when-not (string? s)
      (throw (ex-info "JSON input must be a string" {:value s})))
    (let [len (.length s)
-         [val next-pos] (parse-value s len 0 keywordize?)
+         [val next-pos] (parse-value s len 0 keywordize-keys?)
          trailing (skip-ws s len (long next-pos))]
      (when (< trailing len)
        (throw (json-error "Unexpected trailing characters" s trailing)))
