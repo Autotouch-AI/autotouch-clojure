@@ -125,7 +125,7 @@
 ;; ---------------------------------------------------------------------------
 
 (defn- json-error
-  [msg ^String s ^long pos]
+  [msg ^String s pos]
   (ex-info (str "Invalid JSON at position " pos ": " msg)
            {:type :autotouch/json-parse-error
             :position pos
@@ -141,7 +141,7 @@
           i))
       i)))
 
-(declare read-value)
+(declare parse-value)
 
 (defn- parse-hex4
   ^long [^String s ^long len ^long pos]
@@ -153,7 +153,7 @@
       (catch NumberFormatException _
         (throw (json-error (str "Invalid unicode escape \\u" hex) s pos))))))
 
-(defn- read-string
+(defn- parse-string
   [^String s ^long len ^long start-pos]
   (let [sb (StringBuilder.)]
     (loop [i (unchecked-inc start-pos)]
@@ -195,7 +195,7 @@
   [^long c]
   (and (>= c (int \0)) (<= c (int \9))))
 
-(defn- read-number
+(defn- parse-number
   [^String s ^long len ^long start-pos]
   (let [i (if (and (< start-pos len) (= (.charAt s (int start-pos)) \-))
             (unchecked-inc start-pos)
@@ -240,16 +240,16 @@
                   (BigInteger. token))))]
     [num i]))
 
-(defn- read-array
+(defn- parse-array
   [^String s ^long len ^long start-pos keywordize?]
   (let [p (skip-ws s len (unchecked-inc start-pos))]
     (if (and (< p len) (= (.charAt s (int p)) \]))
       [[] (unchecked-inc p)]
       (loop [acc (transient [])
              pos p]
-        (let [[val next-pos] (read-value s len pos keywordize?)
+        (let [[val next-pos] (parse-value s len pos keywordize?)
               acc (conj! acc val)
-              after (skip-ws s len next-pos)]
+              after (skip-ws s len (long next-pos))]
           (when (>= after len)
             (throw (json-error "Unterminated array" s start-pos)))
           (let [ch (.charAt s (int after))]
@@ -258,7 +258,7 @@
               (= ch \,) (recur acc (skip-ws s len (unchecked-inc after)))
               :else (throw (json-error (str "Expected ',' or ']' in array, got '" ch "'") s after)))))))))
 
-(defn- read-object
+(defn- parse-object
   [^String s ^long len ^long start-pos keywordize?]
   (let [p (skip-ws s len (unchecked-inc start-pos))]
     (if (and (< p len) (= (.charAt s (int p)) \}))
@@ -267,15 +267,15 @@
              pos p]
         (when (or (>= pos len) (not= (.charAt s (int pos)) \"))
           (throw (json-error "Expected string key in object" s pos)))
-        (let [[raw-k after-k] (read-string s len pos)
+        (let [[raw-k after-k] (parse-string s len pos)
               k (if keywordize? (keyword raw-k) raw-k)
-              colon-pos (skip-ws s len after-k)]
+              colon-pos (skip-ws s len (long after-k))]
           (when (or (>= colon-pos len) (not= (.charAt s (int colon-pos)) \:))
             (throw (json-error "Expected ':' after object key" s colon-pos)))
           (let [val-pos (skip-ws s len (unchecked-inc colon-pos))
-                [val next-pos] (read-value s len val-pos keywordize?)
+                [val next-pos] (parse-value s len val-pos keywordize?)
                 acc (assoc! acc k val)
-                after (skip-ws s len next-pos)]
+                after (skip-ws s len (long next-pos))]
             (when (>= after len)
               (throw (json-error "Unterminated object" s start-pos)))
             (let [ch (.charAt s (int after))]
@@ -284,28 +284,30 @@
                 (= ch \,) (recur acc (skip-ws s len (unchecked-inc after)))
                 :else (throw (json-error (str "Expected ',' or '}' in object, got '" ch "'") s after))))))))))
 
-(defn- read-literal
-  [^String s ^long len ^long pos ^String expected val]
-  (let [end (+ pos (.length expected))]
+(defn- parse-literal
+  [^String s len pos ^String expected val]
+  (let [pos (long pos)
+        len (long len)
+        end (+ pos (.length expected))]
     (if (and (<= end len) (.regionMatches s (int pos) expected 0 (.length expected)))
       [val end]
       (throw (json-error (str "Expected '" expected "'") s pos)))))
 
-(defn- read-value
+(defn- parse-value
   [^String s ^long len ^long pos keywordize?]
   (let [p (skip-ws s len pos)]
     (when (>= p len)
       (throw (json-error "Unexpected end of input" s p)))
     (case (.charAt s (int p))
-      \{ (read-object s len p keywordize?)
-      \[ (read-array s len p keywordize?)
-      \" (read-string s len p)
-      \t (read-literal s len p "true" true)
-      \f (read-literal s len p "false" false)
-      \n (read-literal s len p "null" nil)
+      \{ (parse-object s len p keywordize?)
+      \[ (parse-array s len p keywordize?)
+      \" (parse-string s len p)
+      \t (parse-literal s len p "true" true)
+      \f (parse-literal s len p "false" false)
+      \n (parse-literal s len p "null" nil)
       (let [c (.charAt s (int p))]
         (if (or (= c \-) (digit? (int c)))
-          (read-number s len p)
+          (parse-number s len p)
           (throw (json-error (str "Unexpected character '" c "'") s p)))))))
 
 (defn decode
@@ -318,8 +320,8 @@
    (when-not (string? s)
      (throw (ex-info "JSON input must be a string" {:value s})))
    (let [len (.length s)
-         [val next-pos] (read-value s len 0 keywordize?)
-         trailing (skip-ws s len next-pos)]
+         [val next-pos] (parse-value s len 0 keywordize?)
+         trailing (skip-ws s len (long next-pos))]
      (when (< trailing len)
        (throw (json-error "Unexpected trailing characters" s trailing)))
      val)))
