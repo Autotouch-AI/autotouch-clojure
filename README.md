@@ -6,7 +6,7 @@
 
 Official Clojure SDK for [Autotouch AI](https://www.autotouch.ai).
 
-Autotouch is the AI-first sales engagement platform for growing sales teams. AI agents research accounts, find verified emails and mobiles, build sequences and queue parallel-dialer calls. Reps approve every email and message before it goes out, and have the conversations.
+Autotouch is the outbound harness that puts account research, buying signals, verified emails and mobile numbers, multichannel sequences, a parallel dialer (up to 6 lines at once), and a unified inbox in one workspace—so both AI agents and reps work from the full context, whether you automate outreach or keep rep approval in the loop.
 
 - **Zero external runtime dependencies** — built on Clojure 1.11+, JDK 11+ `java.net.http.HttpClient`, and a lightweight pure-Clojure JSON encoder/decoder (`autotouch.json`).
 - **Idiomatic Clojure data** — accepts both kebab-case and snake_case request keys, returns plain maps with keyword keys, and signals API errors with structured `ex-info`.
